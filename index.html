@@ -20,7 +20,7 @@ button{font:400 30px/1 "Bebas Neue",Impact,sans-serif;color:#0b0a08;background:#
 <script src="engine.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i), PACKS=['pack0.bin','pack1.bin','pack2.bin'], SIZES=[29000000,29000000,27397448], TOTAL=85397448, WASM=32012415;
+const $=i=>document.getElementById(i), PACKS=['pack0.bin','pack1.bin','pack2.bin'], SIZES=[29000000,29000000,27397928], TOTAL=85397928, WASM=32012415;
 const ALL=TOTAL+WASM, MB=n=>Math.round(n/1e6); let got=0; const done={};
 const show=t=>{$('msg').textContent=t};
 // never draw more than about 1920x1080 pixels, whatever the screen density
@@ -42,6 +42,38 @@ async function grab(u,size){
   if(done[u]) return done[u];
   for(let k=0;;k++){ try{return done[u]=await once(u,size)}catch(e){ if(k>=2) throw new Error('Download stopped ('+(e.message||e)+'). Check your connection.'); show('Connection problem. Trying again'); await new Promise(f=>setTimeout(f,1500*(k+1)))} }
 }
+// ---- graphics programs: compile them in parallel on the game's own canvas while the files download ----
+const GPU=window.GPU={ready:0,total:0,on:false,first:0};
+async function precompile(){
+  const cv=$('canvas'); let data; try{const r=await fetch('programs.bin'); if(!r.ok) return; data=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text())}catch(e){return}
+  const gl=cv.getContext('webgl2',data.attr); if(!gl) return; for(const x of gl.getSupportedExtensions()) if(!x.startsWith('WEBGL_debug')&&!x.startsWith('WEBGL_lose')) gl.getExtension(x);
+  const ext=gl.getExtension('KHR_parallel_shader_compile');  // without it the browser waits on each program, so check them one at a time
+  const G=WebGL2RenderingContext.prototype, O={}; const names=['createProgram','shaderSource','compileShader','attachShader','detachShader','linkProgram','getShaderParameter','getShaderInfoLog','getProgramParameter','getProgramInfoLog','useProgram','getUniformLocation','getUniformBlockIndex','uniformBlockBinding','getAttribLocation','bindAttribLocation','transformFeedbackVaryings','deleteProgram','getActiveUniform','getActiveAttrib','getUniformIndices','getActiveUniforms','getActiveUniformBlockParameter','getActiveUniformBlockName','validateProgram','isProgram','getUniform','getAttachedShaders','getTransformFeedbackVarying','getFragDataLocation']; for(const n of names) O[n]=G[n];
+  const src=data.S.map(a=>a.map(i=>data.L[i]).join('\n')), sh=new Map(), done=ext?ext.COMPLETION_STATUS_KHR:0, pool=new Map();
+  const shader=(type,i)=>{const k=type+':'+i; if(!sh.has(k)){const s=O.compileShader&&gl.createShader(type); O.shaderSource.call(gl,s,src[i]); O.compileShader.call(gl,s); sh.set(k,s)} return sh.get(k)};
+  const list=data.P, max=Math.max(3,(navigator.hardwareConcurrency||4)-1); let next=0; const live=new Set(); GPU.total=list.length; GPU.first=data.first; GPU.on=true;
+  const key=(v,f,t)=>[v,f].sort().join('\u0000')+'\u0000'+(t?t.join():'');
+  const step=()=>{
+    for(const j of live){
+      if(!j.linked){ if(!ext||O.getShaderParameter.call(gl,j.v,done)&&O.getShaderParameter.call(gl,j.f,done)){ O.linkProgram.call(gl,j.p); j.linked=true } }
+      else if(O.getProgramParameter.call(gl,j.p,ext?done:gl.LINK_STATUS)||!ext){ live.delete(j); GPU.ready++; if(!ext) break }
+    }
+    while(live.size<max&&next<list.length){ const [v,f,t]=list[next++], j={v:shader(gl.VERTEX_SHADER,v),f:shader(gl.FRAGMENT_SHADER,f),p:O.createProgram.call(gl)}; O.attachShader.call(gl,j.p,j.v); O.attachShader.call(gl,j.p,j.f); if(t) O.transformFeedbackVaryings.call(gl,j.p,t[0],t[1]); live.add(j); const k=key(src[v],src[f],t&&t[0]); (pool.get(k)||pool.set(k,[]).get(k)).push(j) }
+    if(live.size||next<list.length) setTimeout(step,12);
+  }; step();
+  // The engine asks for the same programs later: hand it the finished ones instead of compiling again.
+  const S=new WeakMap(), A=new WeakMap(), T=new WeakMap(), R=new WeakMap(); const real=p=>p&&R.get(p)||p; const lazy=s=>{const q=S.get(s); if(q&&!q.c){q.c=true; O.shaderSource.call(gl,s,q.t); O.compileShader.call(gl,s)}};
+  gl.shaderSource=(s,t)=>{S.set(s,{t,c:false})}; gl.compileShader=s=>{}; 
+  gl.getShaderParameter=(s,n)=>n===gl.COMPILE_STATUS&&S.has(s)&&!S.get(s).c?true:O.getShaderParameter.call(gl,s,n); gl.getShaderInfoLog=s=>S.has(s)&&!S.get(s).c?'':O.getShaderInfoLog.call(gl,s);
+  gl.attachShader=(p,s)=>{(A.get(p)||A.set(p,[]).get(p)).push(s); O.attachShader.call(gl,p,s)}; gl.transformFeedbackVaryings=(p,v,m)=>{T.set(p,v); O.transformFeedbackVaryings.call(gl,p,v,m)};
+  gl.linkProgram=p=>{ const a=A.get(p)||[], t=a.map(s=>S.get(s)?.t); const q=pool.get(key(t[0],t[1],T.get(p))); const j=q&&q.shift(); if(j){ if(!j.linked){O.linkProgram.call(gl,j.p); j.linked=true} R.set(p,j.p); GPU.used=(GPU.used||0)+1; return } GPU.missed=(GPU.missed||0)+1; a.forEach(lazy); O.linkProgram.call(gl,p) };
+  gl.deleteProgram=p=>{const q=R.get(p); if(q) O.deleteProgram.call(gl,q); O.deleteProgram.call(gl,p)};
+  gl.detachShader=(p,s)=>{if(!R.has(p)) O.detachShader.call(gl,p,s)};
+  for(const n of ['getProgramParameter','getProgramInfoLog','useProgram','getUniformLocation','getUniformBlockIndex','uniformBlockBinding','getAttribLocation','getActiveUniform','getActiveAttrib','getUniformIndices','getActiveUniforms','getActiveUniformBlockParameter','getActiveUniformBlockName','validateProgram','getUniform','getTransformFeedbackVarying','getFragDataLocation']) gl[n]=(p,...x)=>O[n].call(gl,real(p),...x);
+}
+async function graphics(){ // wait for what the menu and first street need; the rest finishes in the background
+  const t=performance.now(); while(GPU.on&&GPU.ready<GPU.first&&performance.now()-t<120000){ show('Preparing graphics: '+GPU.ready+' of '+GPU.first); $('fill').style.width=(GPU.ready/GPU.first*100).toFixed(0)+'%'; await new Promise(f=>setTimeout(f,150)) }
+}
 $('win').onclick=async()=>{  // the Windows zip is stored in parts and joined here
   const b=$('win'), P=['windows/part0','windows/part1','windows/part2'], T=141854567; b.disabled=true; let n=0;
   try{ const out=[]; for(const u of P){ const r=await fetch(u); if(!r.ok) throw new Error('status '+r.status); const rd=r.body.getReader(); for(;;){const {done:e,value}=await rd.read(); if(e) break; out.push(value); n+=value.length; $('wmsg').textContent=MB(n)+' of '+MB(T)+' MB. Keep this page open'} }
@@ -54,14 +86,16 @@ $('go').onclick=async()=>{
   $('go').disabled=true; $('bar').hidden=false;
   try{
     const miss=Engine.getMissingFeatures({threads:false}); if(miss.length) throw new Error('This browser is missing: '+miss.join(', '));
+    const gpu=precompile();
     const parts=[]; for(let i=0;i<PACKS.length;i++) parts.push(await grab(PACKS[i],SIZES[i]));
     const wasm=await grab('index.wasm',WASM);
+    await gpu; await graphics();
     show('Starting the engine. The page can freeze for up to a minute'); await new Promise(f=>requestAnimationFrame(()=>setTimeout(f,30)));
     const pck=new Uint8Array(TOTAL); let o=0; for(const p of parts){pck.set(p,o); o+=p.length}
     const net=window.fetch; window.fetch=(u,x)=>String(u.url||u).endsWith('index.wasm')?Promise.resolve(new Response(wasm,{headers:{'content-type':'application/wasm'}})):net.call(window,u,x);
     let fail; const crash=new Promise((_,n)=>{fail=e=>n(e.reason||e.error||new Error('The engine could not start')); addEventListener('unhandledrejection',fail); addEventListener('error',fail)});
     try{
-      const engine=new Engine({args:['--main-pack','index.pck'],canvas:$('canvas'),canvasResizePolicy:2,executable:'index',mainPack:'index.pck',focusCanvas:true,fileSizes:{'index.wasm':WASM},ensureCrossOriginIsolationHeaders:false});
+      const engine=new Engine({args:['--main-pack','index.pck'].concat(location.hash==='#warm'?['--','warm']:[]),canvas:$('canvas'),canvasResizePolicy:2,executable:'index',mainPack:'index.pck',focusCanvas:true,fileSizes:{'index.wasm':WASM},ensureCrossOriginIsolationHeaders:false});
       await Promise.race([crash,(async()=>{await engine.init('index'); await engine.preloadFile(pck.buffer,'index.pck'); await engine.start({})})()]);
     }finally{window.fetch=net; removeEventListener('unhandledrejection',fail); removeEventListener('error',fail)}
     for(const k in done) delete done[k]; $('gate').remove(); $('canvas').focus();
