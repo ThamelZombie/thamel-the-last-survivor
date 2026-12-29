@@ -1,28 +1,30 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Thamel: The Last Survivor</title>
-<meta name="description" content="Zombie survival on the real streets of Thamel, Kathmandu. Loot, fight, ride, survive the night. Free in your browser."><meta property="og:title" content="Thamel: The Last Survivor"><meta property="og:description" content="Zombie survival on the real streets of Thamel, Kathmandu. Loot, fight, ride, survive the night. Free in your browser."><meta property="og:image" content="https://thamelzombie.github.io/thamel-the-last-survivor/cover.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Zombie survival on the real streets of Thamel, Kathmandu. Loot, fight, ride, and do not wake the party. Free in your browser."><meta property="og:title" content="Thamel: The Last Survivor"><meta property="og:description" content="Zombie survival on the real streets of Thamel, Kathmandu. Loot, fight, ride, and do not wake the party. Free in your browser."><meta property="og:image" content="https://thamelzombie.github.io/thamel-the-last-survivor/cover.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.png">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0a08;color:#e8dfc8;overflow:hidden;color-scheme:dark;font:17px/1.5 Rajdhani,"Segoe UI",system-ui,sans-serif}
+@font-face{font-family:"Bebas Neue";src:url(bebas.woff);font-display:swap}@font-face{font-family:Rajdhani;font-weight:500;src:url(raj500.woff);font-display:swap}@font-face{font-family:Rajdhani;font-weight:600;src:url(raj600.woff);font-display:swap}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0a08;color:#e8dfc8;overflow:hidden;color-scheme:dark;font:500 17px/1.5 Rajdhani,"Segoe UI",system-ui,sans-serif}
 #canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
-#gate{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,72px);background:linear-gradient(0deg,#0b0a08 8%,rgba(11,10,8,.55) 55%,rgba(11,10,8,.2)),url(cover.jpg) center/cover;overflow:auto}
-h1{font:400 clamp(56px,13vw,150px)/.86 "Bebas Neue",Impact,sans-serif;margin:0}h1 span{display:block;font-size:.3em;line-height:1.3;color:#e0a847}
+#gate{position:fixed;inset:0;display:flex;flex-direction:column;padding:clamp(20px,5vw,72px);background:linear-gradient(0deg,#0b0a08 8%,rgba(11,10,8,.55) 55%,rgba(11,10,8,.2)),url(cover.jpg) center/cover;overflow:auto}
+h1{font:400 clamp(56px,13vw,150px)/.86 "Bebas Neue",Impact,sans-serif;margin:auto 0 0}h1 span{display:block;font-size:.3em;line-height:1.3;color:#e0a847}
 p{margin:10px 0 0;max-width:60ch}.small{color:#b8ac94;font-size:15px}#row{display:flex;gap:18px;align-items:center;margin-top:22px;flex-wrap:wrap}
 button{font:400 30px/1 "Bebas Neue",Impact,sans-serif;color:#0b0a08;background:#e8dfc8;border:0;padding:16px 34px;min-height:52px;cursor:pointer}button:hover{background:#e0a847}button:focus-visible{outline:3px solid #bd4521;outline-offset:3px}button[disabled]{opacity:.45;cursor:wait}
 #bar{flex:1 1 220px;max-width:420px;height:6px;background:#3a342b}#fill{height:100%;width:0;background:#bd4521}#msg{color:#b8ac94;font-size:16px}
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@500;600&display=swap"></head><body>
-<canvas id="canvas" tabindex="-1"></canvas>
+</style></head><body>
+<canvas id="canvas" tabindex="-1" aria-label="Thamel: The Last Survivor, the game"></canvas>
 <main id="gate"><h1>Thamel<span>The Last Survivor</span></h1>
 <p>Stage 1 prototype: zombie survival on Thamel's real street plan. Needs a computer with a keyboard and mouse. Best in Chrome or Edge.</p>
-<div id="row"><button id="go">Download and play</button><div id="bar" hidden><div id="fill"></div></div><span id="msg">About 117 MB</span></div>
-<p class="small" id="windows"><button id="win" style="font:600 16px/1 Rajdhani,system-ui,sans-serif;padding:12px 18px;min-height:44px;background:transparent;color:#e0a847;border:1px solid #e0a847">Download for Windows (142 MB)</button> <span id="wmsg">Sharper graphics than the browser version</span></p>
-<p class="small">Map data &copy; OpenStreetMap contributors (ODbL). Business names and interiors are fictional.</p></main>
-<script src="engine.js"></script>
+<div id="row"><button id="go">Download and play</button><div id="bar" role="progressbar" aria-label="Download progress" aria-valuemin="0" aria-valuemax="100" hidden><div id="fill"></div></div><span id="msg">About 133 MB</span></div>
+<p class="small" id="windows"><button id="win" style="font:600 16px/1 Rajdhani,system-ui,sans-serif;padding:12px 18px;min-height:44px;background:transparent;color:#e0a847;border:1px solid #e0a847">Download for Windows (154 MB)</button> <span id="wmsg">Sharper graphics than the browser version</span></p>
+<p class="small">Map data &copy; OpenStreetMap contributors (ODbL). Interiors and events are fictional; the club and the bar are invented places.</p></main>
+<script src="engine.js?v=aeb9e944"></script>
 <script>
 {
-const $=i=>document.getElementById(i), PACKS=['pack0.bin','pack1.bin','pack2.bin','pack3.bin','pack4.bin','pack5.bin','pack6.bin','pack7.bin','pack8.bin','pack9.bin'], SIZES=[9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,61300], TOTAL=85561300, WASM=32012415;
+const $=i=>document.getElementById(i), PACKS=['pack0.bin','pack1.bin','pack2.bin','pack3.bin','pack4.bin','pack5.bin','pack6.bin','pack7.bin','pack8.bin','pack9.bin','pack10.bin'], SIZES=[9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,5527012], TOTAL=100527012, WASM=32012415;
 const ALL=TOTAL+WASM, MB=n=>Math.round(n/1e6); let got=0; const done={};
-const show=t=>{$('msg').textContent=t};
+const show=t=>{$('msg').textContent=t; $('bar').setAttribute('aria-valuenow',Math.round(parseFloat($('fill').style.width)||0))};
 // never draw more than about 1920x1080 pixels, whatever the screen density
 {const d=Object.getOwnPropertyDescriptor(window,'devicePixelRatio'), real=()=>d&&d.get?d.get.call(window):1;
  try{Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:()=>Math.min(real(),Math.sqrt(1920*1080/Math.max(1,innerWidth*innerHeight)))})}catch(e){}}
@@ -31,7 +33,7 @@ addEventListener('keydown',e=>{if(['F5','F11','F12'].includes(e.key)) e.stopImme
 async function once(u,size,again){
   const c=new AbortController(); let t; const alive=()=>{clearTimeout(t); t=setTimeout(()=>c.abort(),20000)}; const base=got; alive();
   try{
-    const r=await fetch(u+'?v=a1a7188b',{signal:c.signal,cache:again?'reload':'default'}); if(!r.ok) throw new Error('status '+r.status);
+    const r=await fetch(u+'?v=aeb9e944',{signal:c.signal,cache:again?'reload':'default'}); if(!r.ok) throw new Error('status '+r.status);
     const buf=new Uint8Array(size), rd=r.body.getReader(); let n=0;
     for(;;){const {done:end,value}=await rd.read(); if(end) break; alive(); if(n+value.length>size) throw new Error('wrong size'); buf.set(value,n); n+=value.length; got=base+n; $('fill').style.width=(got/ALL*100).toFixed(1)+'%'; show(MB(got)+' of '+MB(ALL)+' MB')}
     if(n!==size) throw new Error('incomplete file'); return buf;
@@ -40,12 +42,12 @@ async function once(u,size,again){
 }
 async function grab(u,size){
   if(done[u]) return done[u];
-  for(let k=0;;k++){ try{return done[u]=await once(u,size,k>0)}catch(e){ if(k>=5) throw new Error('Download stopped ('+(e.message||e)+'). Check your connection.'); show('Connection problem. Trying again'); await new Promise(f=>setTimeout(f,800*(k+1)))} }
+  for(let k=0;;k++){ try{return done[u]=await once(u,size,k>0)}catch(e){ if(k>=5) throw new Error('Download stopped ('+(e.message||e)+'). Check your connection and try again. If it keeps failing, reload the page.'); show('Connection problem. Trying again'); await new Promise(f=>setTimeout(f,800*(k+1)))} }
 }
 // ---- graphics programs: compile them in parallel on the game's own canvas while the files download ----
 const GPU=window.GPU={ready:0,total:0,on:false,first:0};
 async function precompile(){
-  const cv=$('canvas'); let data; try{const r=await fetch('programs.bin?v=a1a7188b'); if(!r.ok) return; data=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text())}catch(e){return}
+  const cv=$('canvas'); let data; try{const r=await fetch('programs.bin?v=aeb9e944',{signal:AbortSignal.timeout(30000)}); if(!r.ok) return; data=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text())}catch(e){return}
   const gl=cv.getContext('webgl2',data.attr); if(!gl) return; for(const x of gl.getSupportedExtensions()) if(!x.startsWith('WEBGL_debug')&&!x.startsWith('WEBGL_lose')) gl.getExtension(x);
   const ext=gl.getExtension('KHR_parallel_shader_compile');  // without it the browser waits on each program, so check them one at a time
   const G=WebGL2RenderingContext.prototype, O={}; const names=['createProgram','shaderSource','compileShader','attachShader','detachShader','linkProgram','getShaderParameter','getShaderInfoLog','getProgramParameter','getProgramInfoLog','useProgram','getUniformLocation','getUniformBlockIndex','uniformBlockBinding','getAttribLocation','bindAttribLocation','transformFeedbackVaryings','deleteProgram','getActiveUniform','getActiveAttrib','getUniformIndices','getActiveUniforms','getActiveUniformBlockParameter','getActiveUniformBlockName','validateProgram','isProgram','getUniform','getAttachedShaders','getTransformFeedbackVarying','getFragDataLocation']; for(const n of names) O[n]=G[n];
@@ -75,11 +77,16 @@ async function graphics(){ // wait for what the menu and first street need; the 
   const t=performance.now(); while(GPU.on&&GPU.ready<GPU.first&&performance.now()-t<120000){ show('Preparing graphics: '+GPU.ready+' of '+GPU.first); $('fill').style.width=(GPU.ready/GPU.first*100).toFixed(0)+'%'; await new Promise(f=>setTimeout(f,150)) }
 }
 $('win').onclick=async()=>{  // the Windows zip is stored in parts and joined here
-  const b=$('win'), P=['windows/part0','windows/part1','windows/part2'], T=141854567; b.disabled=true; let n=0;
-  try{ const out=[]; for(const u of P){ const r=await fetch(u); if(!r.ok) throw new Error('status '+r.status); const rd=r.body.getReader(); for(;;){const {done:e,value}=await rd.read(); if(e) break; out.push(value); n+=value.length; $('wmsg').textContent=MB(n)+' of '+MB(T)+' MB. Keep this page open'} }
+  const b=$('win'), P=['windows/part0','windows/part1','windows/part2','windows/part3'], T=153591043; b.disabled=true; let n=0;
+  const part=async(u,again)=>{ const c=new AbortController(), n0=n, got=[]; let t; const alive=()=>{clearTimeout(t); t=setTimeout(()=>c.abort(),20000)}; alive();
+    try{ const r=await fetch(u+'?v='+T,{signal:c.signal,cache:again?'reload':'default'}); if(!r.ok) throw new Error('status '+r.status); const want=+r.headers.get('content-length'), rd=r.body.getReader();
+      for(;;){const {done:e,value}=await rd.read(); if(e) break; alive(); got.push(value); n+=value.length; const m=MB(n)+' of '+MB(T)+' MB. Keep this page open'; if(m!==$('wmsg').textContent) $('wmsg').textContent=m}
+      if(want&&!r.headers.get('content-encoding')&&n-n0!==want) throw new Error('incomplete file'); return got }
+    catch(e){ n=n0; throw c.signal.aborted?new Error('the connection stalled'):e } finally{ clearTimeout(t) } };
+  try{ const out=[]; for(const u of P) for(let k=0;;k++){ try{ out.push(...await part(u,k>0||b.dataset.again)); break }catch(e){ if(k>=3) throw e; $('wmsg').textContent='Connection problem. Trying again'; await new Promise(f=>setTimeout(f,1000*(k+1))) } }
     if(n!==T) throw new Error('incomplete file'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(out,{type:'application/zip'})); a.download='Thamel-Windows.zip'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-    $('wmsg').textContent='Saved. Unzip it and run Thamel.exe. If Windows warns about an unknown publisher: More info, then Run anyway.';
-  }catch(e){ $('wmsg').textContent='Download stopped ('+(e.message||e)+'). Please try again.' }
+    $('wmsg').setAttribute('role','status'); $('wmsg').textContent='Saved. Unzip it and run Thamel.exe. If Windows warns about an unknown publisher: More info, then Run anyway.';
+  }catch(e){ b.dataset.again=1; $('wmsg').setAttribute('role','alert'); $('wmsg').textContent='Download stopped ('+(e.message||e)+'). Please try again.' }
   b.disabled=false;
 };
 $('go').onclick=async()=>{
@@ -99,7 +106,7 @@ $('go').onclick=async()=>{
       await Promise.race([crash,(async()=>{await engine.init('index'); await engine.preloadFile(pck.buffer,'index.pck'); await engine.start({})})()]);
     }finally{window.fetch=net; removeEventListener('unhandledrejection',fail); removeEventListener('error',fail)}
     for(const k in done) delete done[k]; $('gate').remove(); $('canvas').focus();
-  }catch(e){show(e&&e.message?e.message:String(e)); Engine.unload(); $('go').disabled=false; $('go').textContent='Try again'; got=Object.values(done).reduce((a,b)=>a+b.length,0)}
+  }catch(e){$('msg').setAttribute('role','alert'); show(e&&e.message?e.message:String(e)); Engine.unload(); $('go').disabled=false; $('go').textContent='Try again'; got=Object.values(done).reduce((a,b)=>a+b.length,0)}
 };
 }
 </script></body></html>
