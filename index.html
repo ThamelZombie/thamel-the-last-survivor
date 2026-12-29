@@ -15,7 +15,7 @@ button{font:400 30px/1 "Bebas Neue",Impact,sans-serif;color:#0b0a08;background:#
 <main id="gate"><h1>Thamel<span>The Last Survivor</span></h1>
 <p>Stage 1 prototype: zombie survival on Thamel's real street plan. Needs a computer with a keyboard and mouse. Best in Chrome or Edge.</p>
 <div id="row"><button id="go">Download and play</button><div id="bar" hidden><div id="fill"></div></div><span id="msg">About 117 MB</span></div>
-<p class="small"><a href="https://github.com/ThamelZombie/thamel-the-last-survivor/releases/latest" style="color:#e0a847">Download for Windows</a> (142 MB)</p>
+<p class="small" id="windows"><button id="win" style="font:600 16px/1 Rajdhani,system-ui,sans-serif;padding:12px 18px;min-height:44px;background:transparent;color:#e0a847;border:1px solid #e0a847">Download for Windows (142 MB)</button> <span id="wmsg">Smoother and sharper than the browser version</span></p>
 <p class="small">Map data &copy; OpenStreetMap contributors (ODbL). Business names and interiors are fictional.</p></main>
 <script src="engine.js"></script>
 <script>
@@ -42,6 +42,14 @@ async function grab(u,size){
   if(done[u]) return done[u];
   for(let k=0;;k++){ try{return done[u]=await once(u,size)}catch(e){ if(k>=2) throw new Error('Download stopped ('+(e.message||e)+'). Check your connection.'); show('Connection problem. Trying again'); await new Promise(f=>setTimeout(f,1500*(k+1)))} }
 }
+$('win').onclick=async()=>{  // the Windows zip is stored in parts and joined here
+  const b=$('win'), P=['windows/part0','windows/part1','windows/part2'], T=141854567; b.disabled=true; let n=0;
+  try{ const out=[]; for(const u of P){ const r=await fetch(u); if(!r.ok) throw new Error('status '+r.status); const rd=r.body.getReader(); for(;;){const {done:e,value}=await rd.read(); if(e) break; out.push(value); n+=value.length; $('wmsg').textContent=MB(n)+' of '+MB(T)+' MB. Keep this page open'} }
+    if(n!==T) throw new Error('incomplete file'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(out,{type:'application/zip'})); a.download='Thamel-Windows.zip'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    $('wmsg').textContent='Saved. Unzip it and run Thamel.exe. If Windows warns about an unknown publisher: More info, then Run anyway.';
+  }catch(e){ $('wmsg').textContent='Download stopped ('+(e.message||e)+'). Please try again.' }
+  b.disabled=false;
+};
 $('go').onclick=async()=>{
   $('go').disabled=true; $('bar').hidden=false;
   try{

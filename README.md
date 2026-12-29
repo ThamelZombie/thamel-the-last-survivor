@@ -3,7 +3,7 @@
 Zombie survival on the real streets of Thamel, Kathmandu. Stage 1 prototype.
 
 **Play in the browser:** https://thamelzombie.github.io/thamel-the-last-survivor/
-**Windows download:** see Releases. Unzip and run Thamel.exe.
+**Windows download:** use the "Download for Windows" button on the same page. Unzip and run Thamel.exe.
 
 Needs a computer with a keyboard and mouse. The browser version downloads about 117 MB.
 
