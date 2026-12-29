@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Thamel: The Last Survivor</title>
+<meta name="description" content="Zombie survival on the real streets of Thamel, Kathmandu. Loot, fight, ride, survive the night. Free in your browser."><meta property="og:title" content="Thamel: The Last Survivor"><meta property="og:description" content="Zombie survival on the real streets of Thamel, Kathmandu. Loot, fight, ride, survive the night. Free in your browser."><meta property="og:image" content="https://thamelzombie.github.io/thamel-the-last-survivor/cover.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0a08;color:#e8dfc8;overflow:hidden;color-scheme:dark;font:17px/1.5 Rajdhani,"Segoe UI",system-ui,sans-serif}
+#canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#gate{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,72px);background:linear-gradient(0deg,#0b0a08 8%,rgba(11,10,8,.55) 55%,rgba(11,10,8,.2)),url(cover.jpg) center/cover;overflow:auto}
+h1{font:400 clamp(56px,13vw,150px)/.86 "Bebas Neue",Impact,sans-serif;margin:0}h1 span{display:block;font-size:.3em;line-height:1.3;color:#e0a847}
+p{margin:10px 0 0;max-width:60ch}.small{color:#b8ac94;font-size:15px}#row{display:flex;gap:18px;align-items:center;margin-top:22px;flex-wrap:wrap}
+button{font:400 30px/1 "Bebas Neue",Impact,sans-serif;color:#0b0a08;background:#e8dfc8;border:0;padding:16px 34px;min-height:52px;cursor:pointer}button:hover{background:#e0a847}button:focus-visible{outline:3px solid #bd4521;outline-offset:3px}button[disabled]{opacity:.45;cursor:wait}
+#bar{flex:1 1 220px;max-width:420px;height:6px;background:#3a342b}#fill{height:100%;width:0;background:#bd4521}#msg{color:#b8ac94;font-size:16px}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@500;600&display=swap"></head><body>
+<canvas id="canvas" tabindex="-1"></canvas>
+<main id="gate"><h1>Thamel<span>The Last Survivor</span></h1>
+<p>Stage 1 prototype: zombie survival on Thamel's real street plan. Needs a computer with a keyboard and mouse. Best in Chrome or Edge.</p>
+<div id="row"><button id="go">Download and play</button><div id="bar" hidden><div id="fill"></div></div><span id="msg">About 117 MB</span></div>
+<p class="small"><a href="https://github.com/ThamelZombie/thamel-the-last-survivor/releases/latest" style="color:#e0a847">Download for Windows</a> (142 MB)</p>
+<p class="small">Map data &copy; OpenStreetMap contributors (ODbL). Business names and interiors are fictional.</p></main>
+<script src="engine.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), PACKS=['pack0.bin','pack1.bin','pack2.bin'], SIZES=[29000000,29000000,27397448], TOTAL=85397448, WASM=32012415;
+const ALL=TOTAL+WASM, MB=n=>Math.round(n/1e6); let got=0; const done={};
+const show=t=>{$('msg').textContent=t};
+// never draw more than about 1920x1080 pixels, whatever the screen density
+{const d=Object.getOwnPropertyDescriptor(window,'devicePixelRatio'), real=()=>d&&d.get?d.get.call(window):1;
+ try{Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:()=>Math.min(real(),Math.sqrt(1920*1080/Math.max(1,innerWidth*innerHeight)))})}catch(e){}}
+$('canvas').addEventListener('webglcontextlost',()=>{const d=document.createElement('div'); d.textContent='The graphics card stopped the game. Reload the page: your last save is kept.'; d.style.cssText='position:fixed;inset:0;display:grid;place-items:center;background:#0c0a09;color:#e8dec7;font:600 20px system-ui;text-align:center;padding:24px'; document.body.append(d)});
+addEventListener('keydown',e=>{if(['F5','F11','F12'].includes(e.key)) e.stopImmediatePropagation()},true);  // leave these to the browser
+async function once(u,size){
+  const c=new AbortController(); let t; const alive=()=>{clearTimeout(t); t=setTimeout(()=>c.abort(),20000)}; const base=got; alive();
+  try{
+    const r=await fetch(u,{signal:c.signal}); if(!r.ok) throw new Error('status '+r.status);
+    const buf=new Uint8Array(size), rd=r.body.getReader(); let n=0;
+    for(;;){const {done:end,value}=await rd.read(); if(end) break; alive(); if(n+value.length>size) throw new Error('wrong size'); buf.set(value,n); n+=value.length; got=base+n; $('fill').style.width=(got/ALL*100).toFixed(1)+'%'; show(MB(got)+' of '+MB(ALL)+' MB')}
+    if(n!==size) throw new Error('incomplete file'); return buf;
+  }catch(e){got=base; throw c.signal.aborted?new Error('the connection stalled'):e}
+  finally{clearTimeout(t)}
+}
+async function grab(u,size){
+  if(done[u]) return done[u];
+  for(let k=0;;k++){ try{return done[u]=await once(u,size)}catch(e){ if(k>=2) throw new Error('Download stopped ('+(e.message||e)+'). Check your connection.'); show('Connection problem. Trying again'); await new Promise(f=>setTimeout(f,1500*(k+1)))} }
+}
+$('go').onclick=async()=>{
+  $('go').disabled=true; $('bar').hidden=false;
+  try{
+    const miss=Engine.getMissingFeatures({threads:false}); if(miss.length) throw new Error('This browser is missing: '+miss.join(', '));
+    const parts=[]; for(let i=0;i<PACKS.length;i++) parts.push(await grab(PACKS[i],SIZES[i]));
+    const wasm=await grab('index.wasm',WASM);
+    show('Starting the engine. The page can freeze for up to a minute'); await new Promise(f=>requestAnimationFrame(()=>setTimeout(f,30)));
+    const pck=new Uint8Array(TOTAL); let o=0; for(const p of parts){pck.set(p,o); o+=p.length}
+    const net=window.fetch; window.fetch=(u,x)=>String(u.url||u).endsWith('index.wasm')?Promise.resolve(new Response(wasm,{headers:{'content-type':'application/wasm'}})):net.call(window,u,x);
+    let fail; const crash=new Promise((_,n)=>{fail=e=>n(e.reason||e.error||new Error('The engine could not start')); addEventListener('unhandledrejection',fail); addEventListener('error',fail)});
+    try{
+      const engine=new Engine({args:['--main-pack','index.pck'],canvas:$('canvas'),canvasResizePolicy:2,executable:'index',mainPack:'index.pck',focusCanvas:true,fileSizes:{'index.wasm':WASM},ensureCrossOriginIsolationHeaders:false});
+      await Promise.race([crash,(async()=>{await engine.init('index'); await engine.preloadFile(pck.buffer,'index.pck'); await engine.start({})})()]);
+    }finally{window.fetch=net; removeEventListener('unhandledrejection',fail); removeEventListener('error',fail)}
+    for(const k in done) delete done[k]; $('gate').remove(); $('canvas').focus();
+  }catch(e){show(e&&e.message?e.message:String(e)); Engine.unload(); $('go').disabled=false; $('go').textContent='Try again'; got=Object.values(done).reduce((a,b)=>a+b.length,0)}
+};
+}
+</script></body></html>
