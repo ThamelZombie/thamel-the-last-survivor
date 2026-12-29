@@ -19,7 +19,7 @@ button{font:400 30px/1 "Bebas Neue",Impact,sans-serif;color:#0b0a08;background:#
 <div id="row"><button id="go">Download and play</button><div id="bar" role="progressbar" aria-label="Download progress" aria-valuemin="0" aria-valuemax="100" hidden><div id="fill"></div></div><span id="msg">About 133 MB</span></div>
 <p class="small" id="windows"><button id="win" style="font:600 16px/1 Rajdhani,system-ui,sans-serif;padding:12px 18px;min-height:44px;background:transparent;color:#e0a847;border:1px solid #e0a847">Download for Windows (154 MB)</button> <span id="wmsg">Sharper graphics than the browser version</span></p>
 <p class="small">Map data &copy; OpenStreetMap contributors (ODbL). Interiors and events are fictional; the club and the bar are invented places.</p></main>
-<script src="engine.js?v=aeb9e944"></script>
+<script src="engine.js?v=0c791807"></script>
 <script>
 {
 const $=i=>document.getElementById(i), PACKS=['pack0.bin','pack1.bin','pack2.bin','pack3.bin','pack4.bin','pack5.bin','pack6.bin','pack7.bin','pack8.bin','pack9.bin','pack10.bin'], SIZES=[9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,5527012], TOTAL=100527012, WASM=32012415;
@@ -33,7 +33,7 @@ addEventListener('keydown',e=>{if(['F5','F11','F12'].includes(e.key)) e.stopImme
 async function once(u,size,again){
   const c=new AbortController(); let t; const alive=()=>{clearTimeout(t); t=setTimeout(()=>c.abort(),20000)}; const base=got; alive();
   try{
-    const r=await fetch(u+'?v=aeb9e944',{signal:c.signal,cache:again?'reload':'default'}); if(!r.ok) throw new Error('status '+r.status);
+    const r=await fetch(u+'?v=0c791807',{signal:c.signal,cache:again?'reload':'default'}); if(!r.ok) throw new Error('status '+r.status);
     const buf=new Uint8Array(size), rd=r.body.getReader(); let n=0;
     for(;;){const {done:end,value}=await rd.read(); if(end) break; alive(); if(n+value.length>size) throw new Error('wrong size'); buf.set(value,n); n+=value.length; got=base+n; $('fill').style.width=(got/ALL*100).toFixed(1)+'%'; show(MB(got)+' of '+MB(ALL)+' MB')}
     if(n!==size) throw new Error('incomplete file'); return buf;
@@ -47,8 +47,12 @@ async function grab(u,size){
 // ---- graphics programs: compile them in parallel on the game's own canvas while the files download ----
 const GPU=window.GPU={ready:0,total:0,on:false,first:0};
 async function precompile(){
-  const cv=$('canvas'); let data; try{const r=await fetch('programs.bin?v=aeb9e944',{signal:AbortSignal.timeout(30000)}); if(!r.ok) return; data=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text())}catch(e){return}
+  const cv=$('canvas'); let data; try{const r=await fetch('programs.bin?v=0c791807',{signal:AbortSignal.timeout(30000)}); if(!r.ok) return; data=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text())}catch(e){return}
   const gl=cv.getContext('webgl2',data.attr); if(!gl) return; for(const x of gl.getSupportedExtensions()) if(!x.startsWith('WEBGL_debug')&&!x.startsWith('WEBGL_lose')) gl.getExtension(x);
+  // Direct3D (Chrome and Edge on Windows): 'flat' shader values otherwise add a geometry-shader stage to every draw. On an AMD laptop chip the street went from 123 ms to 5 ms.
+  const pv=gl.getExtension('WEBGL_provoking_vertex'); if(pv) pv.provokingVertexWEBGL(pv.FIRST_VERTEX_CONVENTION_WEBGL);
+  // The engine asks for the scissor state once per frame, which makes the browser wait for all queued drawing. Answer from here.
+  { const Q=WebGL2RenderingContext.prototype, en=Q.enable, di=Q.disable, gp=Q.getParameter; let sc=false; gl.enable=c=>{if(c===3089) sc=true; en.call(gl,c)}; gl.disable=c=>{if(c===3089) sc=false; di.call(gl,c)}; gl.getParameter=n=>n===3089?sc:gp.call(gl,n) }
   const ext=gl.getExtension('KHR_parallel_shader_compile');  // without it the browser waits on each program, so check them one at a time
   const G=WebGL2RenderingContext.prototype, O={}; const names=['createProgram','shaderSource','compileShader','attachShader','detachShader','linkProgram','getShaderParameter','getShaderInfoLog','getProgramParameter','getProgramInfoLog','useProgram','getUniformLocation','getUniformBlockIndex','uniformBlockBinding','getAttribLocation','bindAttribLocation','transformFeedbackVaryings','deleteProgram','getActiveUniform','getActiveAttrib','getUniformIndices','getActiveUniforms','getActiveUniformBlockParameter','getActiveUniformBlockName','validateProgram','isProgram','getUniform','getAttachedShaders','getTransformFeedbackVarying','getFragDataLocation']; for(const n of names) O[n]=G[n];
   const src=data.S.map(a=>a.map(i=>data.L[i]).join('\n')), sh=new Map(), done=ext?ext.COMPLETION_STATUS_KHR:0, pool=new Map();
@@ -73,8 +77,8 @@ async function precompile(){
   gl.detachShader=(p,s)=>{if(!R.has(p)) O.detachShader.call(gl,p,s)};
   for(const n of ['getProgramParameter','getProgramInfoLog','useProgram','getUniformLocation','getUniformBlockIndex','uniformBlockBinding','getAttribLocation','getActiveUniform','getActiveAttrib','getUniformIndices','getActiveUniforms','getActiveUniformBlockParameter','getActiveUniformBlockName','validateProgram','getUniform','getTransformFeedbackVarying','getFragDataLocation']) gl[n]=(p,...x)=>O[n].call(gl,real(p),...x);
 }
-async function graphics(){ // wait for what the menu and first street need; the rest finishes in the background
-  const t=performance.now(); while(GPU.on&&GPU.ready<GPU.first&&performance.now()-t<120000){ show('Preparing graphics: '+GPU.ready+' of '+GPU.first); $('fill').style.width=(GPU.ready/GPU.first*100).toFixed(0)+'%'; await new Promise(f=>setTimeout(f,150)) }
+async function graphics(){ // finish all of it before the engine starts: compiling behind a starting engine froze the page for a minute
+  const t=performance.now(); while(GPU.on&&GPU.ready<GPU.first&&performance.now()-t<120000){ show('Preparing graphics: '+GPU.ready+' of '+GPU.first+'. Only the first visit takes this long'); $('fill').style.width=(GPU.ready/GPU.first*100).toFixed(0)+'%'; await new Promise(f=>setTimeout(f,150)) }
 }
 $('win').onclick=async()=>{  // the Windows zip is stored in parts and joined here
   const b=$('win'), P=['windows/part0','windows/part1','windows/part2','windows/part3'], T=153591043; b.disabled=true; let n=0;
@@ -97,7 +101,7 @@ $('go').onclick=async()=>{
     const parts=[]; for(let i=0;i<PACKS.length;i++) parts.push(await grab(PACKS[i],SIZES[i]));
     const wasm=await grab('index.wasm',WASM);
     await gpu; await graphics();
-    show('Starting the engine. The page can freeze for up to a minute'); await new Promise(f=>requestAnimationFrame(()=>setTimeout(f,30)));
+    show('Starting the engine. The page can freeze for a few seconds'); await new Promise(f=>requestAnimationFrame(()=>setTimeout(f,30)));
     const pck=new Uint8Array(TOTAL); let o=0; for(const p of parts){pck.set(p,o); o+=p.length}
     const net=window.fetch; window.fetch=(u,x)=>String(u.url||u).endsWith('index.wasm')?Promise.resolve(new Response(wasm,{headers:{'content-type':'application/wasm'}})):net.call(window,u,x);
     let fail; const crash=new Promise((_,n)=>{fail=e=>n(e.reason||e.error||new Error('The engine could not start')); addEventListener('unhandledrejection',fail); addEventListener('error',fail)});
