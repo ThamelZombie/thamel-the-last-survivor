@@ -20,7 +20,7 @@ button{font:400 30px/1 "Bebas Neue",Impact,sans-serif;color:#0b0a08;background:#
 <script src="engine.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i), PACKS=['pack0.bin','pack1.bin','pack2.bin'], SIZES=[29000000,29000000,27397928], TOTAL=85397928, WASM=32012415;
+const $=i=>document.getElementById(i), PACKS=['pack0.bin','pack1.bin','pack2.bin','pack3.bin','pack4.bin','pack5.bin','pack6.bin','pack7.bin','pack8.bin'], SIZES=[9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,9397928], TOTAL=85397928, WASM=32012415;
 const ALL=TOTAL+WASM, MB=n=>Math.round(n/1e6); let got=0; const done={};
 const show=t=>{$('msg').textContent=t};
 // never draw more than about 1920x1080 pixels, whatever the screen density
@@ -28,10 +28,10 @@ const show=t=>{$('msg').textContent=t};
  try{Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:()=>Math.min(real(),Math.sqrt(1920*1080/Math.max(1,innerWidth*innerHeight)))})}catch(e){}}
 $('canvas').addEventListener('webglcontextlost',()=>{const d=document.createElement('div'); d.textContent='The graphics card stopped the game. Reload the page: your last save is kept.'; d.style.cssText='position:fixed;inset:0;display:grid;place-items:center;background:#0c0a09;color:#e8dec7;font:600 20px system-ui;text-align:center;padding:24px'; document.body.append(d)});
 addEventListener('keydown',e=>{if(['F5','F11','F12'].includes(e.key)) e.stopImmediatePropagation()},true);  // leave these to the browser
-async function once(u,size){
+async function once(u,size,again){
   const c=new AbortController(); let t; const alive=()=>{clearTimeout(t); t=setTimeout(()=>c.abort(),20000)}; const base=got; alive();
   try{
-    const r=await fetch(u,{signal:c.signal}); if(!r.ok) throw new Error('status '+r.status);
+    const r=await fetch(u+'?v=15ce8be2',{signal:c.signal,cache:again?'reload':'default'}); if(!r.ok) throw new Error('status '+r.status);
     const buf=new Uint8Array(size), rd=r.body.getReader(); let n=0;
     for(;;){const {done:end,value}=await rd.read(); if(end) break; alive(); if(n+value.length>size) throw new Error('wrong size'); buf.set(value,n); n+=value.length; got=base+n; $('fill').style.width=(got/ALL*100).toFixed(1)+'%'; show(MB(got)+' of '+MB(ALL)+' MB')}
     if(n!==size) throw new Error('incomplete file'); return buf;
@@ -40,12 +40,12 @@ async function once(u,size){
 }
 async function grab(u,size){
   if(done[u]) return done[u];
-  for(let k=0;;k++){ try{return done[u]=await once(u,size)}catch(e){ if(k>=2) throw new Error('Download stopped ('+(e.message||e)+'). Check your connection.'); show('Connection problem. Trying again'); await new Promise(f=>setTimeout(f,1500*(k+1)))} }
+  for(let k=0;;k++){ try{return done[u]=await once(u,size,k>0)}catch(e){ if(k>=5) throw new Error('Download stopped ('+(e.message||e)+'). Check your connection.'); show('Connection problem. Trying again'); await new Promise(f=>setTimeout(f,800*(k+1)))} }
 }
 // ---- graphics programs: compile them in parallel on the game's own canvas while the files download ----
 const GPU=window.GPU={ready:0,total:0,on:false,first:0};
 async function precompile(){
-  const cv=$('canvas'); let data; try{const r=await fetch('programs.bin'); if(!r.ok) return; data=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text())}catch(e){return}
+  const cv=$('canvas'); let data; try{const r=await fetch('programs.bin?v=15ce8be2'); if(!r.ok) return; data=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text())}catch(e){return}
   const gl=cv.getContext('webgl2',data.attr); if(!gl) return; for(const x of gl.getSupportedExtensions()) if(!x.startsWith('WEBGL_debug')&&!x.startsWith('WEBGL_lose')) gl.getExtension(x);
   const ext=gl.getExtension('KHR_parallel_shader_compile');  // without it the browser waits on each program, so check them one at a time
   const G=WebGL2RenderingContext.prototype, O={}; const names=['createProgram','shaderSource','compileShader','attachShader','detachShader','linkProgram','getShaderParameter','getShaderInfoLog','getProgramParameter','getProgramInfoLog','useProgram','getUniformLocation','getUniformBlockIndex','uniformBlockBinding','getAttribLocation','bindAttribLocation','transformFeedbackVaryings','deleteProgram','getActiveUniform','getActiveAttrib','getUniformIndices','getActiveUniforms','getActiveUniformBlockParameter','getActiveUniformBlockName','validateProgram','isProgram','getUniform','getAttachedShaders','getTransformFeedbackVarying','getFragDataLocation']; for(const n of names) O[n]=G[n];
