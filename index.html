@@ -1,29 +1,71 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Thamel: The Last Survivor</title>
-<meta name="description" content="Zombie survival on the real streets of Thamel, Kathmandu. Loot, fight, ride, and do not wake the party. Free in your browser."><meta property="og:title" content="Thamel: The Last Survivor"><meta property="og:description" content="Zombie survival on the real streets of Thamel, Kathmandu. Loot, fight, ride, and do not wake the party. Free in your browser."><meta property="og:image" content="https://thamelzombie.github.io/thamel-the-last-survivor/cover.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Zombie survival on the real streets of Thamel, Kathmandu. Loot, fight, ride, and do not wake the party. Free, in your browser on a computer."><link rel="canonical" href="https://thamelzombie.github.io/thamel-the-last-survivor/"><meta property="og:type" content="website"><meta property="og:url" content="https://thamelzombie.github.io/thamel-the-last-survivor/"><meta property="og:site_name" content="Thamel: The Last Survivor"><meta property="og:title" content="Thamel: The Last Survivor"><meta property="og:description" content="Zombie survival on the real streets of Thamel, Kathmandu. Loot, fight, ride, and do not wake the party. Free, in your browser on a computer."><meta property="og:image" content="https://thamelzombie.github.io/thamel-the-last-survivor/preview.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta property="og:image:alt" content="Infected guests on the dance floor of the Supper Club, with the title Thamel: The Last Survivor"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Thamel: The Last Survivor"><meta name="twitter:description" content="Zombie survival on the real streets of Thamel, Kathmandu. Loot, fight, ride, and do not wake the party. Free, in your browser on a computer."><meta name="twitter:image" content="https://thamelzombie.github.io/thamel-the-last-survivor/preview.jpg"><meta name="theme-color" content="#0b0a08">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="icon.png">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<script>/* phones and tablets get their own page: the game needs a keyboard and a mouse */
+{const u=navigator.userAgent, t=navigator.maxTouchPoints>0; if(/iPhone|iPad|iPod|Android/i.test(u)&&!/CrOS/.test(u)||t&&/Macintosh/.test(u)||t&&!matchMedia('(any-pointer:fine)').matches) document.documentElement.className='phone'}</script>
 <style>
 @font-face{font-family:"Bebas Neue";src:url(bebas.woff);font-display:swap}@font-face{font-family:Rajdhani;font-weight:500;src:url(raj500.woff);font-display:swap}@font-face{font-family:Rajdhani;font-weight:600;src:url(raj600.woff);font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0a08;color:#e8dfc8;overflow:hidden;color-scheme:dark;font:500 17px/1.5 Rajdhani,"Segoe UI",system-ui,sans-serif}
 #canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
-#gate{position:fixed;inset:0;display:flex;flex-direction:column;padding:clamp(20px,5vw,72px);background:linear-gradient(0deg,#0b0a08 8%,rgba(11,10,8,.55) 55%,rgba(11,10,8,.2)),url(cover.jpg) center/cover;overflow:auto}
+#phone{display:none}#gate{position:fixed;inset:0;display:flex;flex-direction:column;padding:clamp(20px,5vw,72px);background:linear-gradient(0deg,#0b0a08 8%,rgba(11,10,8,.55) 55%,rgba(11,10,8,.2)),url(cover.jpg) center/cover;overflow:auto}
 h1{font:400 clamp(56px,13vw,150px)/.86 "Bebas Neue",Impact,sans-serif;margin:auto 0 0}h1 span{display:block;font-size:.3em;line-height:1.3;color:#e0a847}
 p{margin:10px 0 0;max-width:60ch}.small{color:#b8ac94;font-size:15px}#row{display:flex;gap:18px;align-items:center;margin-top:22px;flex-wrap:wrap}
 button{font:400 30px/1 "Bebas Neue",Impact,sans-serif;color:#0b0a08;background:#e8dfc8;border:0;padding:16px 34px;min-height:52px;cursor:pointer}button:hover{background:#e0a847}button:focus-visible{outline:3px solid #bd4521;outline-offset:3px}button[disabled]{opacity:.45;cursor:wait}
 #bar{flex:1 1 220px;max-width:420px;height:6px;background:#3a342b}#fill{height:100%;width:0;background:#bd4521}#msg{color:#b8ac94;font-size:16px}
+[hidden]{display:none!important}#phone h1{font-size:clamp(52px,17vw,100px);margin:14px 0 0}#phone p{line-height:1.4}a{color:#e0a847}details{margin:10px 0 0;max-width:70ch;color:#b8ac94;font-size:15px}summary{cursor:pointer;color:#e0a847;padding:11px 0}details ol{margin:4px 0;padding-left:22px}
+#gate h1{font-size:clamp(56px,min(13vw,21vh),150px)}#gate p.wide{max-width:none}#warn{color:#ffb199}#warn:empty,#pmsg:empty{display:none}
+.phone,.phone body{height:auto;overflow:visible}.phone #canvas,.phone #gate{display:none}.phone #phone{display:block;max-width:620px;margin:0 auto;padding:0 20px 36px}
+#play{display:block;position:relative;width:calc(100% + 40px);margin:0 -20px;padding:0;aspect-ratio:16/9;background:#1a1613 url(poster.jpg) center/cover}#play:hover{background-color:#1a1613}#play span{position:absolute;right:14px;bottom:14px;background:#e8dfc8;color:#0b0a08;font-size:22px;padding:13px 16px 11px}
+#film{display:block;width:calc(100% + 40px);margin:0 -20px;aspect-ratio:16/9;border:0;background:#000}#phone h2{font:400 32px/1.05 "Bebas Neue",Impact,sans-serif;margin:24px 0 0}
+.box{border-left:4px solid #bd4521;padding:2px 0 2px 16px;margin-top:16px}.box h2{margin:0!important}.acts{display:grid;gap:12px;margin-top:16px}.acts button,.acts a{display:block;width:100%;text-align:center;font:400 26px/1 "Bebas Neue",Impact,sans-serif;padding:16px 12px 14px;min-height:52px;text-decoration:none}.acts .two{color:#e0a847;border:1px solid #e0a847;background:transparent}
+#link{width:100%;margin-top:14px;padding:12px;font:500 16px/1.3 Rajdhani,system-ui,sans-serif;background:#1a1613;color:#e8dfc8;border:1px solid #3a342b;border-radius:0}#pmsg{color:#e0a847;font-weight:600}
+#shots{display:flex;gap:10px;overflow-x:auto;margin:12px -20px 0;padding:0 20px;scroll-snap-type:x proximity}#shots img{flex:0 0 78%;width:78%;height:auto;aspect-ratio:16/9;scroll-snap-align:center;background:#1a1613}
+#anyway{background:none;color:#b8ac94;font:500 16px/1.4 Rajdhani,system-ui,sans-serif;text-decoration:underline;padding:12px 0;margin-top:14px;text-align:left}
+@media (orientation:landscape) and (min-width:560px){.phone #phone{max-width:980px;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;padding:16px 20px 32px;align-items:start}#phone .left,#phone .right{min-width:0}#play,#film{width:100%;margin:0}#phone h1{font-size:clamp(54px,10vw,96px);margin-top:12px}.right .box{margin-top:0}#shots{margin:12px 0 0;padding:0}}
 </style></head><body>
 <canvas id="canvas" tabindex="-1" aria-label="Thamel: The Last Survivor, the game"></canvas>
+<noscript><p style="position:fixed;z-index:2;top:0;padding:12px 20px;background:#bd4521;color:#fff">This page needs JavaScript. Turn it on to play or download the game.</p></noscript>
+<main id="phone"><div class="left"><button id="play" aria-label="Watch the trailer"><span aria-hidden="true">&#9654;&ensp;Watch the trailer</span></button>
+<h1>Thamel<span>The Last Survivor</span></h1>
+<p>Zombie survival on the real streets of Thamel, Kathmandu. Loot, fight, ride, and do not wake the party.</p></div>
+<div class="right"><div class="box"><h2>Play it on a computer</h2><p>It needs a keyboard and a mouse. Send yourself the link and open it on a laptop or PC. Free, right in the browser.</p></div>
+<p id="pmsg" role="status"></p>
+<div class="acts"><button id="share" hidden>Send the link to my computer</button><button id="copy">Copy the link</button><a id="wa" class="two" target="_blank" rel="noopener" href="https://wa.me/?text=https%3A%2F%2Fthamelzombie.github.io%2Fthamel-the-last-survivor%2F">Send it on WhatsApp</a><a id="mail" class="two" href="mailto:?subject=Thamel%3A%20The%20Last%20Survivor&amp;body=Open%20this%20on%20a%20computer%3A%20https%3A%2F%2Fthamelzombie.github.io%2Fthamel-the-last-survivor%2F">Email it to myself</a></div>
+<input id="link" readonly value="https://thamelzombie.github.io/thamel-the-last-survivor/" aria-label="Link to the game">
+<h2>From the game</h2><div id="shots" tabindex="0" role="group" aria-label="Pictures from the game"><img src="shot1.jpg" width="480" height="270" loading="lazy" alt="The survivor on a motorcycle with a horde running behind"><img src="shot2.jpg" width="480" height="270" loading="lazy" alt="Infected guests under the mirror ball in the Supper Club"><img src="shot3.jpg" width="480" height="270" loading="lazy" alt="The zombie band The Rotten Momos on stage in Purple Haze"><img src="shot4.jpg" width="480" height="270" loading="lazy" alt="The survivor aiming a pistol at infected in a dark street"></div>
+<button id="anyway">On a tablet with a keyboard and mouse? Show the game download (80 MB)</button>
+<p class="small">Map data &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> (ODbL).</p><details><summary>Credits and licences</summary><p class="small">Concept and direction: Aashish Chand. Built with Claude in <a href="https://godotengine.org/license/" rel="noopener">Godot Engine</a> (MIT licence). Street plan and buildings: &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>, Open Database License. Characters: MakeHuman community (CC0). Animation: Quaternius (CC0). Textures and props: Poly Haven (CC0). Sounds: OpenGameArt contributors and Kenney (CC0). Fonts: Bebas Neue, Rajdhani, Mukta, Pacifico, Anton (SIL Open Font License). Music: original. Shops, interiors and events are fictional; the club and the bar are invented places.</p></details></div></main>
 <main id="gate"><h1>Thamel<span>The Last Survivor</span></h1>
-<p>Stage 1 prototype: zombie survival on Thamel's real street plan. Needs a computer with a keyboard and mouse. Best in Chrome or Edge.</p>
-<div id="row"><button id="go">Download and play</button><div id="bar" role="progressbar" aria-label="Download progress" aria-valuemin="0" aria-valuemax="100" hidden><div id="fill"></div></div><span id="msg">About 133 MB</span></div>
-<p class="small" id="windows"><button id="win" style="font:600 16px/1 Rajdhani,system-ui,sans-serif;padding:12px 18px;min-height:44px;background:transparent;color:#e0a847;border:1px solid #e0a847">Download for Windows (154 MB)</button> <span id="wmsg">Sharper graphics than the browser version</span></p>
-<p class="small">Map data &copy; OpenStreetMap contributors (ODbL). Interiors and events are fictional; the club and the bar are invented places.</p></main>
-<script src="engine.js?v=0c791807"></script>
+<p>Zombie survival on the real streets of Thamel, Kathmandu. Free early version 0.3.1. Played with a keyboard and mouse, best in Chrome or Edge.</p><p id="warn" role="status"></p>
+<div id="row"><button id="go">Download and play</button><div id="bar" role="progressbar" aria-label="Download progress" aria-valuemin="0" aria-valuemax="100" hidden><div id="fill"></div></div><span id="msg">About 80 MB</span></div>
+<p class="small wide" id="windows"><button id="win" style="font:600 16px/1 Rajdhani,system-ui,sans-serif;padding:12px 18px;min-height:44px;background:transparent;color:#e0a847;border:1px solid #e0a847">Download for Windows (154 MB)</button> <span id="wmsg">Version 0.3.1, sharper graphics than the browser version</span></p>
+<details><summary>How to install the Windows version</summary><ol><li>Open the downloaded zip file and choose Extract all.</li><li>Open the Thamel folder and run Thamel.exe. There is no installer.</li><li>Windows will probably say "Windows protected your PC". It shows this for new programs without a paid signing certificate, and this game has none yet. If the file came from this page, choose More info, then Run anyway. If you would rather not, play in the browser instead.</li></ol>Needs 64-bit Windows 10 or 11 and about 500 MB of free space.</details>
+<p class="small wide"><a href="https://youtu.be/VNIXHYXpZ94" target="_blank" rel="noopener">Watch the trailer</a> &ensp; Esc pauses, F11 is full screen. &ensp; Map data &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> (ODbL).</p><details><summary>Credits and licences</summary><p class="small">Concept and direction: Aashish Chand. Built with Claude in <a href="https://godotengine.org/license/" rel="noopener">Godot Engine</a> (MIT licence). Street plan and buildings: &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>, Open Database License. Characters: MakeHuman community (CC0). Animation: Quaternius (CC0). Textures and props: Poly Haven (CC0). Sounds: OpenGameArt contributors and Kenney (CC0). Fonts: Bebas Neue, Rajdhani, Mukta, Pacifico, Anton (SIL Open Font License). Music: original. Shops, interiors and events are fictional; the club and the bar are invented places.</p></details></main>
 <script>
 {
-const $=i=>document.getElementById(i), PACKS=['pack0.bin','pack1.bin','pack2.bin','pack3.bin','pack4.bin','pack5.bin','pack6.bin','pack7.bin','pack8.bin','pack9.bin','pack10.bin'], SIZES=[9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,5527012], TOTAL=100527012, WASM=32012415;
-const ALL=TOTAL+WASM, MB=n=>Math.round(n/1e6); let got=0; const done={};
+const $=i=>document.getElementById(i), PACKS=['pack0.bin','pack1.bin','pack2.bin','pack3.bin','pack4.bin','pack5.bin','pack6.bin','pack7.bin','pack8.bin','pack9.bin','pack10.bin'], SIZES=[9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,9500000,5536148], TOTAL=100536148, WASM=32012415;
+const NET={'pack0.bin':8696547,'pack1.bin':8660095,'pack2.bin':8742549,'pack3.bin':8995485,'pack4.bin':6472234,'pack5.bin':3788981,'pack6.bin':4896957,'pack7.bin':6737439,'pack8.bin':6559071,'pack9.bin':5056937,'pack10.bin':1798635,'index.wasm':9626276}, ALL=Object.values(NET).reduce((a,b)=>a+b), MB=n=>Math.round(n/1e6); let got=0, t0=0, got0=0; const done={};  // NET: bytes on the wire, the files are sent compressed
+const left=()=>{const s=(performance.now()-t0)/1000, v=(got-got0)/s; if(s<4||!(v>0)) return ''; const r=(ALL-got)/v; return r>90?', about '+Math.round(r/60)+' minutes left':r>15?', about '+Math.ceil(r/10)*10+' seconds left':''};
+// ---- phone page
+const root=document.documentElement, LINK=$('link').value, tell=t=>{$('pmsg').textContent=''; setTimeout(()=>{$('pmsg').textContent=t},30)};
+if(navigator.share){ $('share').hidden=false; $('copy').className='two'; $('share').onclick=()=>navigator.share({title:'Thamel: The Last Survivor',text:'Open this on a computer:',url:LINK}).catch(e=>{if(e.name!=='AbortError') copy()}) }
+if(/; wv\)/.test(navigator.userAgent)) $('mail').hidden=true;  // apps' built-in browsers on Android show an error page for mail links
+async function copy(){ let ok=false; try{await navigator.clipboard.writeText(LINK); ok=true}catch(e){ const i=$('link'); i.focus({preventScroll:true}); i.select(); i.setSelectionRange(0,999); try{ok=document.execCommand('copy')}catch(e){} }
+  tell(ok?'Copied. Paste it in a message or email to yourself, then open it on your computer.':'Press and hold the link below to copy it.'); if(ok){ $('copy').textContent='Link copied'; setTimeout(()=>{$('copy').textContent='Copy the link'},4000) } else $('link').scrollIntoView({block:'center'}) }
+$('copy').onclick=copy; $('link').onfocus=()=>$('link').select();
+$('play').onclick=()=>{ const f=document.createElement('iframe'); f.id='film'; f.title='Trailer: Thamel: The Last Survivor'; f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen=true; f.referrerPolicy='strict-origin-when-cross-origin'; f.src='https://www.youtube-nocookie.com/embed/VNIXHYXpZ94?autoplay=1&playsinline=1&rel=0';
+  const p=document.createElement('p'); p.className='small'; p.innerHTML='Not playing? <a href="https://youtu.be/VNIXHYXpZ94" target="_blank" rel="noopener">Open it on YouTube</a>'; $('play').replaceWith(f,p); f.focus() };
+$('anyway').onclick=()=>{ root.className=''; scrollTo(0,0); computer(); $('go').focus() };
+// ---- computer page: load the engine script early, and say at once if the graphics cannot work
+let eng; const loadEngine=()=>eng||(eng=new Promise((y,n)=>{const s=document.createElement('script'); s.src='engine.js?v=8cf10192'; s.onload=y; s.onerror=()=>{eng=null; s.remove(); n(new Error('Download stopped. Check your connection and try again.'))}; document.head.append(s)}));
+const HELP='Turn on "graphics acceleration" (or "hardware acceleration") in the browser settings and restart the browser, or try Chrome or Edge.';
+function computer(){ loadEngine().catch(()=>{}); let gl; try{gl=document.createElement('canvas').getContext('webgl2')}catch(e){}
+  if(!gl){ $('warn').textContent='This browser cannot show 3D graphics (WebGL 2) right now, so the game cannot start here. '+HELP; return }
+  const x=gl.getExtension('WEBGL_debug_renderer_info'), n=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)); if(/swiftshader|llvmpipe|softpipe|basic render/i.test(n)) $('warn').textContent='This browser is not using your graphics card, so the game will be very slow. '+HELP; gl.getExtension('WEBGL_lose_context')?.loseContext() }
+try{ if(localStorage.getItem('thamel_page')==='8cf10192') $('go').textContent='Play', $('msg').textContent='Downloaded before, so this should start faster' }catch(e){}
+if(root.className!=='phone') computer();
 const show=t=>{$('msg').textContent=t; $('bar').setAttribute('aria-valuenow',Math.round(parseFloat($('fill').style.width)||0))};
 // never draw more than about 1920x1080 pixels, whatever the screen density
 {const d=Object.getOwnPropertyDescriptor(window,'devicePixelRatio'), real=()=>d&&d.get?d.get.call(window):1;
@@ -33,9 +75,9 @@ addEventListener('keydown',e=>{if(['F5','F11','F12'].includes(e.key)) e.stopImme
 async function once(u,size,again){
   const c=new AbortController(); let t; const alive=()=>{clearTimeout(t); t=setTimeout(()=>c.abort(),20000)}; const base=got; alive();
   try{
-    const r=await fetch(u+'?v=0c791807',{signal:c.signal,cache:again?'reload':'default'}); if(!r.ok) throw new Error('status '+r.status);
+    const r=await fetch(u+'?v=8cf10192',{signal:c.signal,cache:again?'reload':'default'}); if(!r.ok) throw new Error('status '+r.status);
     const buf=new Uint8Array(size), rd=r.body.getReader(); let n=0;
-    for(;;){const {done:end,value}=await rd.read(); if(end) break; alive(); if(n+value.length>size) throw new Error('wrong size'); buf.set(value,n); n+=value.length; got=base+n; $('fill').style.width=(got/ALL*100).toFixed(1)+'%'; show(MB(got)+' of '+MB(ALL)+' MB')}
+    for(;;){const {done:end,value}=await rd.read(); if(end) break; alive(); if(n+value.length>size) throw new Error('wrong size'); buf.set(value,n); n+=value.length; got=base+NET[u]*n/size; $('fill').style.width=(got/ALL*100).toFixed(1)+'%'; show(MB(got)+' of '+MB(ALL)+' MB'+left())}
     if(n!==size) throw new Error('incomplete file'); return buf;
   }catch(e){got=base; throw c.signal.aborted?new Error('the connection stalled'):e}
   finally{clearTimeout(t)}
@@ -47,7 +89,7 @@ async function grab(u,size){
 // ---- graphics programs: compile them in parallel on the game's own canvas while the files download ----
 const GPU=window.GPU={ready:0,total:0,on:false,first:0};
 async function precompile(){
-  const cv=$('canvas'); let data; try{const r=await fetch('programs.bin?v=0c791807',{signal:AbortSignal.timeout(30000)}); if(!r.ok) return; data=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text())}catch(e){return}
+  const cv=$('canvas'); let data; try{const r=await fetch('programs.bin?v=8cf10192',{signal:AbortSignal.timeout(30000)}); if(!r.ok) return; data=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text())}catch(e){return}
   const gl=cv.getContext('webgl2',data.attr); if(!gl) return; for(const x of gl.getSupportedExtensions()) if(!x.startsWith('WEBGL_debug')&&!x.startsWith('WEBGL_lose')) gl.getExtension(x);
   // Direct3D (Chrome and Edge on Windows): 'flat' shader values otherwise add a geometry-shader stage to every draw. On an AMD laptop chip the street went from 123 ms to 5 ms.
   const pv=gl.getExtension('WEBGL_provoking_vertex'); if(pv) pv.provokingVertexWEBGL(pv.FIRST_VERTEX_CONVENTION_WEBGL);
@@ -78,26 +120,27 @@ async function precompile(){
   for(const n of ['getProgramParameter','getProgramInfoLog','useProgram','getUniformLocation','getUniformBlockIndex','uniformBlockBinding','getAttribLocation','getActiveUniform','getActiveAttrib','getUniformIndices','getActiveUniforms','getActiveUniformBlockParameter','getActiveUniformBlockName','validateProgram','getUniform','getTransformFeedbackVarying','getFragDataLocation']) gl[n]=(p,...x)=>O[n].call(gl,real(p),...x);
 }
 async function graphics(){ // finish all of it before the engine starts: compiling behind a starting engine froze the page for a minute
-  const t=performance.now(); while(GPU.on&&GPU.ready<GPU.first&&performance.now()-t<120000){ show('Preparing graphics: '+GPU.ready+' of '+GPU.first+'. Only the first visit takes this long'); $('fill').style.width=(GPU.ready/GPU.first*100).toFixed(0)+'%'; await new Promise(f=>setTimeout(f,150)) }
+  const t=performance.now(); while(GPU.on&&GPU.ready<GPU.first&&performance.now()-t<120000){ show('Preparing graphics: '+GPU.ready+' of '+GPU.first+'. The first visit takes longest'); $('fill').style.width=(GPU.ready/GPU.first*100).toFixed(0)+'%'; await new Promise(f=>setTimeout(f,150)) }
 }
 $('win').onclick=async()=>{  // the Windows zip is stored in parts and joined here
-  const b=$('win'), P=['windows/part0','windows/part1','windows/part2','windows/part3'], T=153591043; b.disabled=true; let n=0;
+  const b=$('win'), P=['windows/part0','windows/part1','windows/part2','windows/part3'], T=153596917; b.disabled=true; let n=0;
   const part=async(u,again)=>{ const c=new AbortController(), n0=n, got=[]; let t; const alive=()=>{clearTimeout(t); t=setTimeout(()=>c.abort(),20000)}; alive();
     try{ const r=await fetch(u+'?v='+T,{signal:c.signal,cache:again?'reload':'default'}); if(!r.ok) throw new Error('status '+r.status); const want=+r.headers.get('content-length'), rd=r.body.getReader();
       for(;;){const {done:e,value}=await rd.read(); if(e) break; alive(); got.push(value); n+=value.length; const m=MB(n)+' of '+MB(T)+' MB. Keep this page open'; if(m!==$('wmsg').textContent) $('wmsg').textContent=m}
       if(want&&!r.headers.get('content-encoding')&&n-n0!==want) throw new Error('incomplete file'); return got }
     catch(e){ n=n0; throw c.signal.aborted?new Error('the connection stalled'):e } finally{ clearTimeout(t) } };
   try{ const out=[]; for(const u of P) for(let k=0;;k++){ try{ out.push(...await part(u,k>0||b.dataset.again)); break }catch(e){ if(k>=3) throw e; $('wmsg').textContent='Connection problem. Trying again'; await new Promise(f=>setTimeout(f,1000*(k+1))) } }
-    if(n!==T) throw new Error('incomplete file'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(out,{type:'application/zip'})); a.download='Thamel-Windows.zip'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-    $('wmsg').setAttribute('role','status'); $('wmsg').textContent='Saved. Unzip it and run Thamel.exe. If Windows warns about an unknown publisher: More info, then Run anyway.';
+    if(n!==T) throw new Error('incomplete file'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(out,{type:'application/zip'})); a.download='Thamel-0.3.1-Windows.zip'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    $('wmsg').setAttribute('role','status'); $('wmsg').textContent='Saved in your downloads. The steps below show how to start it.'; {const d=document.querySelector('#gate details'); if(d){d.open=true; d.scrollIntoView({block:'nearest'})}};
   }catch(e){ b.dataset.again=1; $('wmsg').setAttribute('role','alert'); $('wmsg').textContent='Download stopped ('+(e.message||e)+'). Please try again.' }
   b.disabled=false;
 };
 $('go').onclick=async()=>{
-  $('go').disabled=true; $('bar').hidden=false;
+  $('go').disabled=true; $('bar').hidden=false; $('msg').removeAttribute('role'); t0=performance.now(); got0=got; show('Connecting');
   try{
-    const miss=Engine.getMissingFeatures({threads:false}); if(miss.length) throw new Error('This browser is missing: '+miss.join(', '));
-    const gpu=precompile();
+    for(let k=0;;k++) try{await loadEngine(); break}catch(e){ if(k>=3) throw e; show('Connection problem. Trying again'); await new Promise(f=>setTimeout(f,800*(k+1))) }
+    const miss=Engine.getMissingFeatures({threads:false}); if(miss.length) throw new Error('This browser cannot run the game. Missing: '+miss.map(m=>m.split(' - ')[0]).join(', '));
+    const gpu=GPU.on?null:precompile();  // a second try keeps the programs of the first
     const parts=[]; for(let i=0;i<PACKS.length;i++) parts.push(await grab(PACKS[i],SIZES[i]));
     const wasm=await grab('index.wasm',WASM);
     await gpu; await graphics();
@@ -109,8 +152,8 @@ $('go').onclick=async()=>{
       const engine=new Engine({args:['--main-pack','index.pck'].concat(location.hash==='#warm'?['--','warm']:[]),canvas:$('canvas'),canvasResizePolicy:2,executable:'index',mainPack:'index.pck',focusCanvas:true,fileSizes:{'index.wasm':WASM},ensureCrossOriginIsolationHeaders:false});
       await Promise.race([crash,(async()=>{await engine.init('index'); await engine.preloadFile(pck.buffer,'index.pck'); await engine.start({})})()]);
     }finally{window.fetch=net; removeEventListener('unhandledrejection',fail); removeEventListener('error',fail)}
-    for(const k in done) delete done[k]; $('gate').remove(); $('canvas').focus();
-  }catch(e){$('msg').setAttribute('role','alert'); show(e&&e.message?e.message:String(e)); Engine.unload(); $('go').disabled=false; $('go').textContent='Try again'; got=Object.values(done).reduce((a,b)=>a+b.length,0)}
+    for(const k in done) delete done[k]; try{localStorage.setItem('thamel_page','8cf10192')}catch(e){} $('gate').remove(); $('phone').remove(); $('canvas').focus();
+  }catch(e){$('msg').setAttribute('role','alert'); show(e&&e.message?e.message:String(e)); if(typeof Engine!=='undefined') Engine.unload(); $('go').disabled=false; $('go').textContent='Try again'; got=Object.keys(done).reduce((a,k)=>a+NET[k],0)}
 };
 }
 </script></body></html>

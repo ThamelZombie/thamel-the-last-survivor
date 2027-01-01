@@ -1,11 +1,12 @@
 # Thamel: The Last Survivor
 
-Zombie survival on the real streets of Thamel, Kathmandu. Stage 1 prototype.
+Zombie survival on the real streets of Thamel, Kathmandu. Early version 0.3.1.
 
 **Play in the browser:** https://thamelzombie.github.io/thamel-the-last-survivor/
-**Windows download:** use the "Download for Windows" button on the same page. Unzip and run Thamel.exe.
+**Trailer:** https://youtu.be/VNIXHYXpZ94
+**Windows download (version 0.3.1):** use the "Download for Windows" button on the same page. Extract the zip and run Thamel.exe. It is not code-signed, so Windows may warn: More info, then Run anyway. SHA-256 of the zip: `2aa8c62dd0ecd564b1478c2a069c2af243c4011f7aabcbe5e55245d1845e7b56`
 
-Needs a computer with a keyboard and mouse. The browser version downloads about 133 MB.
+Needs a computer with a keyboard and mouse. The browser version downloads about 80 MB.
 
 ## Credits
 Concept and direction: Aashish Chand. Built with Claude in Godot Engine 4.8 (MIT).
